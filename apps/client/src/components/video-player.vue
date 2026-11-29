@@ -675,9 +675,18 @@
           {{ stripStatusText }}
         </div>
         <div v-if="textScanning" style="color: red; font-size: 13px">haiku</div>
-        <label
+        <div
           style="
             margin-left: auto;
+            color: white;
+            font-size: 13px;
+            white-space: nowrap;
+          "
+        >
+          trim {{ trimPosLabel }} · delay {{ startMarkLabel }} · skip {{ skipDurLabel }}
+        </div>
+        <label
+          style="
             color: white;
             font-size: 13px;
             white-space: nowrap;

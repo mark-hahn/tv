@@ -238,13 +238,18 @@ adb -s <device-serial> uninstall com.hahnca.tvremote
 adb -s <device-serial> install /tmp/tv-remote.apk
 ```
 
-Known device serials: 9a = `56221JEBF01987`, 6a = `28231JEGR06978`
+Known device serials: 9a = `56221JEBF01987`, 6a = `28231JEGR06978`, 7a = `3A121JEHN02086`
 
 After installing, set up the adb reverse tunnel so Expo Go can reach Metro if needed:
 
 ```bash
 adb -s <device-serial> reverse tcp:8081 tcp:8081
 ```
+
+### Phones not on the cable ("deploy apk to all phones")
+
+hahnca.com finds the phones on wifi adb by serial and installs there; no usb
+is involved. Follow "Phone APK over wifi, no cable" in `.claude/architecture.md`.
 
 ## Unilog logging
 

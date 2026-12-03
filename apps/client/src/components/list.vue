@@ -371,6 +371,7 @@ import {
   faFilm,
   faExclamation,
 } from "@fortawesome/free-solid-svg-icons";
+import { alertDialog, confirmDialog } from "../dialog.js";
 library.add([
   faLaughBeam,
   faSadCry,
@@ -536,7 +537,7 @@ export default {
       if (show.inLibrary !== false) {
         this.saveVisShow(show);
         if (
-          !window.confirm(
+          !await confirmDialog(
             `Do you really want to remove ${name} from the disk?`,
           )
         )
@@ -578,7 +579,7 @@ export default {
       } else {
         // Not in the library: permanently delete with confirmation (no files to delete)
         if (
-          !window.confirm(
+          !await confirmDialog(
             `Do you want to PERMANENTLY delete the show "${name}"?`,
           )
         )
@@ -1562,7 +1563,7 @@ export default {
             seriesMapSeasons,
             tvdbData,
           });
-          alert(`No map data for new show ${name}`);
+          await alertDialog(`No map data for new show ${name}`);
         } else {
           unilog(2558, `Calling createShowFolder for ${name} tvdbId=${tvdbId}`);
           const res = await showData.createShowFolder({
@@ -1665,7 +1666,7 @@ export default {
           tvdbId,
           err: e?.message || e,
         });
-        if (!onDone) alert(`Web add failed for ${name}`);
+        if (!onDone) await alertDialog(`Web add failed for ${name}`);
       } finally {
         this.showSearching = false;
         this.searchingStatus = "";
@@ -2331,7 +2332,7 @@ export default {
 
         if (!path || noFile) return;
 
-        const ok = confirm(
+        const ok = await confirmDialog(
           `OK to delete file for ${show.name} S${season}E${episode} ?`,
         );
         if (!ok) return;
@@ -2343,7 +2344,7 @@ export default {
             path,
             err,
           });
-          window.alert(err?.message || String(err));
+          await alertDialog(err?.message || String(err));
           return;
         }
 
@@ -2424,7 +2425,7 @@ export default {
         (preview
           ? `\n${preview}${extraCount > 0 ? `, +${extraCount} more` : ""}`
           : "");
-      if (!window.confirm(msg)) return;
+      if (!await confirmDialog(msg)) return;
 
       const failures = [];
       let deletedCount = 0;
@@ -2439,7 +2440,7 @@ export default {
           `deleteEpisodes: deletePaths call failed for ${show.name}`,
           err,
         );
-        window.alert(`Delete failed: ${err?.message || String(err)}`);
+        await alertDialog(`Delete failed: ${err?.message || String(err)}`);
         return;
       }
 
@@ -2503,7 +2504,7 @@ export default {
           )
           .join("\n");
         const extraFailures = failures.length - Math.min(failures.length, 8);
-        window.alert(
+        await alertDialog(
           `${deletedCount > 0 ? `Deleted ${deletedCount} item(s).\n` : ""}Failed to delete ${failures.length} item(s).` +
             (summary ? `\n${summary}` : "") +
             (extraFailures > 0 ? `\n+${extraFailures} more failure(s)` : ""),
@@ -3562,7 +3563,7 @@ export default {
       const showPath = show?.path || "";
       if (!showPath) return;
 
-      const ok = window.confirm(
+      const ok = await confirmDialog(
         `OK to delete contents of Season ${season} for show ${showName} ?`,
       );
       if (!ok) return;
@@ -3576,7 +3577,7 @@ export default {
           season,
           err,
         });
-        window.alert(err?.message || String(err));
+        await alertDialog(err?.message || String(err));
         return;
       }
 

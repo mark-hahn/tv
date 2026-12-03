@@ -193,6 +193,7 @@ import evtBus from "../evtBus.js";
 import { logHere, unilog} from "../log.js"
 
 const POLL_MS = 1000;
+import { confirmDialog } from "../dialog.js";
 const FLASH_MS = 300;
 const INTRO_REFRESH_MS = 10000;
 
@@ -315,7 +316,7 @@ export default {
     async clearClick() {
       if (!this.selected) return;
       const label = this.queueDefs.find((q) => q.key === this.selected).label;
-      if (!window.confirm(`Clear the ${label} queue?`)) return;
+      if (!await confirmDialog(`Clear the ${label} queue?`)) return;
       try {
         await srvr.clearQueue(this.selected);
         await this.fetchOnce();

@@ -627,6 +627,7 @@ import { config } from "../config.js";
 import * as epd from "@tv/share";
 import { unilog, logHere } from "../log.js";
 import * as util from "../util.js";
+import { alertDialog } from "../dialog.js";
 
 let allTvdb = null;
 let cachedDiskShows = null;
@@ -840,7 +841,7 @@ export default {
       try {
         const result = await this.selectIntroFile(this.show);
         if (result.error) {
-          window.alert("No playable episode found for Intro.");
+          await alertDialog("No playable episode found for Intro.");
           return;
         }
         this.$emit("open-intro", {
@@ -852,7 +853,7 @@ export default {
         });
       } catch (e) {
         unilog(922, `introClick error for ${this.show.name}:`, e);
-        window.alert("Intro failed to open.");
+        await alertDialog("Intro failed to open.");
       }
     },
 
@@ -928,7 +929,7 @@ export default {
         this.closeCommentDialog();
       } catch (e) {
         unilog(2193, `save comment failed for ${showName}: ${e.message}`);
-        window.alert("Failed to save comment");
+        await alertDialog("Failed to save comment");
       }
     },
 
@@ -950,7 +951,7 @@ export default {
         this.closeCommentDialog();
       } catch (e) {
         unilog(2194, `remove comment failed for ${showName}: ${e.message}`);
-        window.alert("Failed to remove comment");
+        await alertDialog("Failed to remove comment");
       }
     },
 

@@ -553,6 +553,7 @@ import * as srvr from "../srvr.js";
 import * as util from "../util.js";
 import { parseTitleFromFilename } from "../util.js";
 import { unilog, logHere } from "../log.js";
+import { alertDialog, confirmDialog } from "../dialog.js";
 
 // Audible alert played alongside the desktop notification when the laptop lid
 // is closed and the notification can't be seen.
@@ -1406,12 +1407,12 @@ export default {
             });
             if (!res.ok) {
               const text = await res.text().catch(() => "");
-              window.alert(
+              await alertDialog(
                 `Abort failed for ${title}: ${text || res.statusText}`,
               );
             }
           } catch (e) {
-            window.alert(
+            await alertDialog(
               `Abort failed for ${title}: ${e?.message || String(e)}`,
             );
           }
@@ -1426,7 +1427,7 @@ export default {
     async clearErrorRecords() {
       const errItems = this.errorItems;
       const count = errItems.length;
-      const confirmed = window.confirm(
+      const confirmed = await confirmDialog(
         `Do you want to delete ${count} files with download errors`,
       );
       this.showErrs = false;
@@ -2070,7 +2071,7 @@ export default {
     async downDelClick() {
       const count = this.selectedItems.size;
       if (count === 0) return;
-      const ok = window.confirm(
+      const ok = await confirmDialog(
         `Delete ${count} file${count === 1 ? "" : "s"}?`,
       );
       if (!ok) return;
@@ -2087,10 +2088,10 @@ export default {
         });
         if (!res.ok) {
           const text = await res.text().catch(() => "");
-          window.alert(`Delete failed: ${text || res.statusText}`);
+          await alertDialog(`Delete failed: ${text || res.statusText}`);
         }
       } catch (err) {
-        window.alert(`Delete failed: ${err?.message || String(err)}`);
+        await alertDialog(`Delete failed: ${err?.message || String(err)}`);
       }
       await this.loadTvproc();
     },

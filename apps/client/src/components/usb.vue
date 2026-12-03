@@ -523,6 +523,7 @@ import {
 } from "../util.js";
 import { downFileExtensions, isReleaseExtra } from "@tv/share";
 import { unilog, logHere } from "../log.js";
+import { alertDialog, confirmDialog } from "../dialog.js";
 
 // info pane shows only the head of a text file
 const TEXT_INFO_MAX_CHARS = 2048;
@@ -1632,7 +1633,7 @@ export default {
       if (this.selectedFolders.size === 0 && this.selectedFiles.size === 0)
         return;
       const paths = [...[...this.selectedFolders], ...[...this.selectedFiles]];
-      if (!confirm(`Delete ${paths.length} item(s) from local movies?`)) return;
+      if (!await confirmDialog(`Delete ${paths.length} item(s) from local movies?`)) return;
       this.loading = true;
       try {
         for (const relPath of paths) {
@@ -1640,7 +1641,7 @@ export default {
         }
         await fetch(`${config.tvDownUrl}/movieCycle`, { method: "POST" });
       } catch (e) {
-        alert("Error: " + (e?.message || e));
+        await alertDialog("Error: " + (e?.message || e));
       } finally {
         this.loading = false;
         await this.fetchFiles();
@@ -1708,7 +1709,7 @@ export default {
       }
 
       if (files.length === 0) {
-        alert("No files found to download.");
+        await alertDialog("No files found to download.");
         return;
       }
 
@@ -1753,7 +1754,7 @@ export default {
       files = [...dvdFiles, ...regularFiles];
 
       if (files.length === 0) {
-        alert("No files can be force downloaded:\n\n" + skipped.join("\n"));
+        await alertDialog("No files can be force downloaded:\n\n" + skipped.join("\n"));
         return;
       }
       if (this.selectedFolders.size === 0)
@@ -1815,7 +1816,7 @@ export default {
           }
         }
         if (notInLibrary.length > 0) {
-          alert("Show not in the library:\n\n" + [...new Set(notInLibrary)].join("\n"));
+          await alertDialog("Show not in the library:\n\n" + [...new Set(notInLibrary)].join("\n"));
           return;
         }
       }
@@ -1823,7 +1824,7 @@ export default {
       let confirmMsg = `Force download ${label}?`;
       if (skipped.length > 0)
         confirmMsg += `\n\nThese files will be skipped:\n\n${skipped.join("\n")}`;
-      if (!skipConfirm && !confirm(confirmMsg)) return;
+      if (!skipConfirm && !await confirmDialog(confirmMsg)) return;
 
       this.loading = true;
       try {
@@ -1843,7 +1844,7 @@ export default {
         }
         // Force download started - no alert needed.
       } catch (e) {
-        alert("Error: " + e.message);
+        await alertDialog("Error: " + e.message);
       } finally {
         this.loading = false;
       }
@@ -1950,7 +1951,7 @@ export default {
       const count = paths.length;
       if (count === 0) return;
 
-      const ok = window.confirm(
+      const ok = await confirmDialog(
         `Delete ${count} file${count === 1 ? "" : "s"} from USB disk?`,
       );
       if (!ok) return;
@@ -1966,7 +1967,7 @@ export default {
         );
         if (!res.ok) {
           const txt = await res.text().catch(() => "");
-          window.alert(`Delete failed: ${txt || res.statusText}`);
+          await alertDialog(`Delete failed: ${txt || res.statusText}`);
           return;
         }
         this.selectedName = null;
@@ -1976,7 +1977,7 @@ export default {
         this.lastSelectedFile = null;
         await this.fetchFiles();
       } catch (err) {
-        window.alert(`Delete failed: ${err?.message || String(err)}`);
+        await alertDialog(`Delete failed: ${err?.message || String(err)}`);
       }
     },
   },

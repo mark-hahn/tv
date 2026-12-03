@@ -374,6 +374,7 @@ import "tabulator-tables/dist/css/tabulator.min.css";
 import evtBus from "../evtBus.js";
 import * as srvr from "../srvr.js";
 import { unilog, logHere } from "../log.js";
+import { confirmDialog } from "../dialog.js";
 // renderVertical "basic" (see ensureTable) keeps every loaded row in the DOM,
 // so the cost of rebuilding the table grows faster than linearly with this cap
 // and it bounds how long a groups-pane Show/Hide takes. Measured reload times
@@ -2030,7 +2031,7 @@ export default {
       }
       const x = this.selectedGroupIds.length;
       if (
-        !window.confirm(
+        !await confirmDialog(
           `Is it ok to remove ${x} groups from ${siteCount} sites?`,
         )
       )

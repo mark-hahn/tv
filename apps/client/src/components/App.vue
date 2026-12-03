@@ -676,6 +676,7 @@
         </div>
       </div>
     </div>
+    <AppDialog />
   </div>
 </template>
 
@@ -699,6 +700,7 @@ import Plot from "./plot.vue";
 import Queues from "./queues.vue";
 import Trailer from "./trailer.vue";
 import TvPane from "./tvpane.vue";
+import AppDialog from "./AppDialog.vue";
 import evtBus from "../evtBus.js";
 import * as tvdb from "../tvdb.js";
 import * as srvr from "../srvr.js";
@@ -741,6 +743,7 @@ export default {
     Trailer,
     TvPane,
     VideoPlayer,
+    AppDialog,
   },
   data() {
     return {

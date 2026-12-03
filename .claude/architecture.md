@@ -650,6 +650,14 @@ hahnca.com: scp a script file there and run it, because inline text in
 - The Season box is prefilled on every show load, so Regulars must not follow
   it or the whole-series list could not be reached.
 
+## Alert and confirm in the web client
+
+- Never the browser's `alert`/`confirm` (tiny font). Use `alertDialog(msg)` /
+  `confirmDialog(msg, okLabel)` from `apps/client/src/dialog.js`; both return
+  promises, so await them. `AppDialog.vue`, mounted once in App.vue, shows
+  them one at a time in the panes' modal style: Enter is OK, Escape is Cancel,
+  and other keys are swallowed while one is open.
+
 ## Button background colors in client panes
 
 - App.vue has a global CSS rule that forces `background-color: var(--btn-bg, whitesmoke) !important` on buttons inside `#tor`, `#info`, `#actors`, `#reviews`, `#qbt`, `#down`, etc.

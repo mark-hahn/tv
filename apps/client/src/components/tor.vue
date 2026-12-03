@@ -1411,6 +1411,7 @@ import {
   isWatched,
 } from "@tv/share";
 import { unilog, logHere } from "../log.js";
+import { confirmDialog } from "../dialog.js";
 
 // The most file names the skipped-files question lists.
 const SKIPPED_FILES_SHOWN = 20;
@@ -5325,13 +5326,7 @@ export default {
 
     // Generic confirm dialog using a modal-like approach with Enter/Escape
     showConfirmDialog(msg) {
-      return new Promise((resolve) => {
-        if (!window.confirm(msg)) {
-          resolve(false);
-          return;
-        }
-        resolve(true);
-      });
+      return confirmDialog(msg);
     },
   },
 };

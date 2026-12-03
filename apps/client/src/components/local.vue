@@ -1353,6 +1353,7 @@ import * as echarts from "echarts/core";
 import { BarChart } from "echarts/charts";
 import { GridComponent, TooltipComponent } from "echarts/components";
 import { CanvasRenderer } from "echarts/renderers";
+import { alertDialog, confirmDialog } from "../dialog.js";
 
 echarts.use([BarChart, GridComponent, TooltipComponent, CanvasRenderer]);
 
@@ -1905,7 +1906,7 @@ export default {
       }
 
       if (!folderName) {
-        alert("Please select a file or folder first.");
+        alertDialog("Please select a file or folder first.");
         return;
       }
 
@@ -1926,7 +1927,7 @@ export default {
       if (match) {
         this.$emit("select-show", match);
       } else {
-        alert(`No show found matching folder "${folderName}"`);
+        alertDialog(`No show found matching folder "${folderName}"`);
       }
     },
     onRenameFocus() {
@@ -2123,7 +2124,7 @@ export default {
       const fileLabel = fileCount === 1 ? "file" : "files";
       const confirmMsg = `Are you sure you want to delete ${pathsToDelete.length} ${itemLabel} containing ${fileCount} ${fileLabel}?\nThis cannot be undone.`;
 
-      if (!confirm(confirmMsg)) return;
+      if (!await confirmDialog(confirmMsg)) return;
 
       this.loading = true;
       try {
@@ -2142,7 +2143,7 @@ export default {
         await this.refresh();
       } catch (e) {
         unilog(1003, "Error deleting files:", e);
-        alert(`Error deleting files: ${e.message ?? e.error}`);
+        await alertDialog(`Error deleting files: ${e.message ?? e.error}`);
         this.error = e.message ?? e.error;
       } finally {
         this.loading = false;
@@ -2283,7 +2284,7 @@ export default {
         `${config.tvTvUrl}/tv/movieintvapp?path=${encodeURIComponent(videoPath)}`,
       );
       const body = await res.json();
-      if (!body.ok) alert(`TV play failed: ${body.error}`);
+      if (!body.ok) await alertDialog(`TV play failed: ${body.error}`);
     },
     clickSubs() {
       const mediaRoot = this.movieMode ? "/mnt/media/movies" : "/mnt/media/tv";
@@ -2291,7 +2292,7 @@ export default {
         .filter((p) => /\.(mkv|mp4|avi|m4v|mov|webm)$/i.test(p))
         .map((p) => `${mediaRoot}/${p}`);
       if (videoPaths.length === 0) {
-        alert("No video files selected");
+        alertDialog("No video files selected");
         return;
       }
       for (const p of videoPaths) {
@@ -2546,7 +2547,7 @@ export default {
       }
     },
     async removeFromQueue(videoPath) {
-      if (!confirm(`Remove from queue?\n${videoPath}`)) return;
+      if (!await confirmDialog(`Remove from queue?\n${videoPath}`)) return;
       try {
         await removeFromAsrQueue(videoPath);
         await this.fetchAsrQueue();

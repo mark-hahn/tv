@@ -485,6 +485,7 @@ import { config } from "../config.js";
 import * as srvr from "../srvr.js";
 import * as util from "../util.js";
 import { unilog } from "../log.js";
+import { alertDialog, confirmDialog } from "../dialog.js";
 
 export default {
   name: "History",
@@ -1217,10 +1218,10 @@ export default {
         (t) => String(t?.state || "").trim() === "missingFiles",
       );
       if (missing.length === 0) {
-        alert("No titles with missing files found.");
+        await alertDialog("No titles with missing files found.");
         return;
       }
-      const confirmed = confirm(
+      const confirmed = await confirmDialog(
         `Delete ${missing.length} titles with no files?`,
       );
       if (!confirmed) return;
@@ -1602,7 +1603,7 @@ export default {
         this.parseTorrentName(first?.name)?.group || "",
       ).trim();
       if (!group) {
-        window.alert("Selected torrent has no group name.");
+        await alertDialog("Selected torrent has no group name.");
         return;
       }
 
@@ -1610,12 +1611,12 @@ export default {
       try {
         const result = await srvr.toggleBadGroup(group);
         if (result?.action === "added") {
-          window.alert(`Added bad group: ${group}`);
+          await alertDialog(`Added bad group: ${group}`);
         } else if (result?.action === "removed") {
-          window.alert(`Removed bad group: ${group}`);
+          await alertDialog(`Removed bad group: ${group}`);
         }
       } catch (err) {
-        window.alert(`Bad group toggle failed: ${err?.message || String(err)}`);
+        await alertDialog(`Bad group toggle failed: ${err?.message || String(err)}`);
       } finally {
         this.qbtBadGrpBusy = false;
       }
@@ -1625,7 +1626,7 @@ export default {
     async qbtForceClick() {
       const count = this.selectedItems.size;
       if (count === 0) return;
-      const ok = window.confirm(
+      const ok = await confirmDialog(
         `Restart download for ${count} torrent${count === 1 ? "" : "s"}?`,
       );
       if (!ok) return;
@@ -1635,7 +1636,7 @@ export default {
         try {
           await this.deleteTorrentAndFiles(t);
         } catch (err) {
-          window.alert(
+          await alertDialog(
             `Delete failed for ${t?.name}: ${err?.message || String(err)}`,
           );
           continue;
@@ -1650,12 +1651,12 @@ export default {
             });
             if (!res.ok) {
               const text = await res.text().catch(() => "");
-              window.alert(
+              await alertDialog(
                 `Re-add failed for ${t?.name}: ${text || res.statusText}`,
               );
             }
           } catch (err) {
-            window.alert(
+            await alertDialog(
               `Re-add failed for ${t?.name}: ${err?.message || String(err)}`,
             );
           }
@@ -1677,10 +1678,10 @@ export default {
         });
         if (!res.ok) {
           const text = await res.text().catch(() => "");
-          window.alert(`Recheck failed: ${text || res.statusText}`);
+          await alertDialog(`Recheck failed: ${text || res.statusText}`);
         }
       } catch (err) {
-        window.alert(`Recheck failed: ${err?.message || String(err)}`);
+        await alertDialog(`Recheck failed: ${err?.message || String(err)}`);
       }
       await this.pollOnce();
     },
@@ -1689,7 +1690,7 @@ export default {
     async qbtDelClick() {
       const count = this.selectedItems.size;
       if (count === 0) return;
-      const ok = window.confirm(
+      const ok = await confirmDialog(
         `Delete ${count} torrent${count === 1 ? "" : "s"} from qbt and their files from USB disk?`,
       );
       if (!ok) return;
@@ -1699,7 +1700,7 @@ export default {
         try {
           await this.deleteTorrentAndFiles(t);
         } catch (err) {
-          window.alert(
+          await alertDialog(
             `Delete failed for ${t?.name}: ${err?.message || String(err)}`,
           );
         }

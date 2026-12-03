@@ -1263,6 +1263,7 @@ import evtBus from "../evtBus.js";
 import { fmtPos, resolutionDigit, unilog } from "@tv/share";
 import { logHere } from "../log.js";
 import * as epd from "@tv/share";
+import { alertDialog, confirmDialog } from "../dialog.js";
 
 const MAP_ARROW_PAN_PX_PER_SEC = 400;
 const MAP_PAN_SMOOTH_TAU_SEC = 0.1;
@@ -1874,9 +1875,9 @@ export default {
       }, 8000);
     },
 
-    onPruneClick(e) {
+    async onPruneClick(e) {
       unilog(2658, `Prune clicked for ${this.mapShow?.name}: isTrusted=${e?.isTrusted} detail=${e?.detail} pointerType=${e?.pointerType}`);
-      const confirmed = window.confirm(
+      const confirmed = await confirmDialog(
         `Delete watched files for ${this.mapShow?.name}?`,
       );
       unilog(2659, `Prune confirm for ${this.mapShow?.name}: ${confirmed ? "OK" : "Cancel"}`);
@@ -1923,7 +1924,7 @@ export default {
       if (!showName) return;
       if (!tvdbId) {
         unilog(2563, `Map: Not In Library ctrl-click missing tvdbId for ${showName}`);
-        window.alert("Missing TvdbId; cannot create show folder.");
+        await alertDialog("Missing TvdbId; cannot create show folder.");
         return;
       }
       if (
@@ -1939,11 +1940,11 @@ export default {
         Object.keys(this.tvdbData).length > 0;
       if (!hasTvdbData) {
         unilog(2564, `Map: Not In Library ctrl-click missing tvdbData for ${showName} tvdbId=${tvdbId}`);
-        window.alert("Missing TVDB data; cannot create show folder.");
+        await alertDialog("Missing TVDB data; cannot create show folder.");
         return;
       }
 
-      const ok = window.confirm(
+      const ok = await confirmDialog(
         `Create the show folder for "${showName}" and add it to the library?`,
       );
       if (!ok) return;
@@ -1971,7 +1972,7 @@ export default {
 
         if (!res?.createdFolder) {
           unilog(2566, `Map: createShowFolder failed for ${showName} tvdbId=${tvdbId}: ${JSON.stringify(res)}`);
-          window.alert(res?.err || "Failed to create show folder.");
+          await alertDialog(res?.err || "Failed to create show folder.");
           return;
         }
 

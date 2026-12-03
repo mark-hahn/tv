@@ -208,6 +208,17 @@ hahnca.com: scp a script file there and run it, because inline text in
   an equal public one; the tor pane: torrentleech first). A choice sends every
   factor; a replacement leaves out seeds and tracker.
   Details: `better-plan.md`.
+- Gotcha: the seed counts that public indexes show (Limetorrents, EZTV) can be
+  years old. A 2012 episode showing 25 seeds had 0 on every tracker. A
+  Limetorrents send is a bare hash turned into a magnet in tv-api's
+  `/api/torrent-file`, with `PUBLIC_TRACKERS` added so qbt isn't left with
+  only DHT. Before any public send, that endpoint scrapes the magnet's UDP
+  trackers plus `PUBLIC_TRACKERS` (`trackerScrape.js`). If all that answer
+  say 0 seeds, it returns stage `no-seeds`; the tor pane asks, and resends
+  with `seedOk=1`. No answer at all lets the send through. That question uses
+  the tor pane's send dialog (`askSendDialog`), as does the pre-send list
+  from `checkPicks`. That list checks a season pack or range for watched
+  episodes, season by season.
 - The blocked-name list is data, `apps/srvr/data/blockedNames.txt` (tv-srvr
   writes it, tv-api and tv-down read it on each use). Forcing overrides it.
 

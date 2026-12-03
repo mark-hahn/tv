@@ -35,6 +35,7 @@ import {
   usbCpToken,
   readUsbTextFile,
 } from "./usb.js";
+import { PUBLIC_TRACKERS, scrapeSeeds } from "./trackerScrape.js";
 import { getLocalFiles, renameLocalFile } from "./local.js";
 import { isTextBuffer } from "./textProbe.js";
 import { enrichQbtStats } from "./qbt-stats.js";
@@ -2178,12 +2179,40 @@ app.get("/api/torrent-file", async (req, res) => {
   const savePath = req.query.savePath
     ? String(req.query.savePath).trim()
     : null;
+  // The index's seed count can be years old, so the trackers are asked first.
+  // All that answer saying 0 → stage "no-seeds" for the tor pane to confirm;
+  // seedOk=1 is the confirmed resend.
+  const seedOk = req.query.seedOk === "1";
+  const noSeeds = async (magnet) => {
+    if (seedOk) return false;
+    // ponytail: base32 hashes aren't checked; decode them if they turn up
+    const hash = /xt=urn:btih:([0-9a-f]{40})/i.exec(magnet)?.[1];
+    if (!hash) return false;
+    const trackers = new URLSearchParams(
+      magnet.slice(magnet.indexOf("?") + 1),
+    ).getAll("tr");
+    const { checked, answered, seeds } = await scrapeSeeds(hash, trackers);
+    if (!answered) {
+      unilog(3162, `no tracker answered the seed check for ${showName} (${checked} asked)`);
+      return false;
+    }
+    if (seeds > 0) return false;
+    unilog(3163, `no seeds on any tracker for ${showName} (${answered} of ${checked} answered)`);
+    res.status(409).json({
+      stage: "no-seeds",
+      error: `No seeds on any tracker (${answered} of ${checked} answered)`,
+      answered,
+      checked,
+    });
+    return true;
+  };
   try {
     // If the client sent a specific magnet (the user selected a specific result),
     // use it directly instead of doing a fresh search that may return the wrong torrent.
     const magnetUrl = String(req.query.magnet || "").trim();
     if (magnetUrl.startsWith("magnet:")) {
       unilog(249, "using provided magnet for:", showName);
+      if (await noSeeds(magnetUrl)) return;
       const magRes = await addQbtMagnet({ magnetUrl, savePath });
       if (!magRes.ok) {
         return res
@@ -2202,7 +2231,11 @@ app.get("/api/torrent-file", async (req, res) => {
       if (hashMatch) {
         const infoHash = hashMatch[1].toUpperCase();
         const dn = encodeURIComponent(showName);
-        const magnet = `magnet:?xt=urn:btih:${infoHash}&dn=${dn}`;
+        const tr = PUBLIC_TRACKERS.map(
+          (t) => `&tr=${encodeURIComponent(t)}`,
+        ).join("");
+        const magnet = `magnet:?xt=urn:btih:${infoHash}&dn=${dn}${tr}`;
+        if (await noSeeds(magnet)) return;
         const magRes = await addQbtMagnet({ magnetUrl: magnet, savePath });
         if (!magRes.ok) {
           return res

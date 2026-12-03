@@ -1030,7 +1030,7 @@
         "
       >
         <div style="margin-bottom: 12px; line-height: 1.5">
-          tv-down would not take these as they are:
+          {{ sendDialog.heading }}
         </div>
         <div
           v-for="(line, i) in sendDialog.lines"
@@ -1074,7 +1074,7 @@
               border: 1px solid #ccc;
             "
           >
-            Force
+            {{ sendDialog.okLabel }}
           </button>
         </div>
       </div>
@@ -2600,11 +2600,17 @@ export default {
       return `S${String(s).padStart(2, "0")}E${String(e).padStart(2, "0")}`;
     },
 
-    // Resolves true for Force, false for Cancel.
-    askSendDialog(lines) {
+    // Resolves true for the ok button, false for Cancel. A second ask while
+    // one is open cancels the first, so its caller never waits forever.
+    askSendDialog(
+      lines,
+      heading = "tv-down would not take these as they are:",
+      okLabel = "Force",
+    ) {
+      this._sendDialogResolve?.(false);
       return new Promise((resolve) => {
         this._sendDialogResolve = resolve;
-        this.sendDialog = { lines };
+        this.sendDialog = { lines, heading, okLabel };
       });
     },
 
@@ -2727,6 +2733,23 @@ export default {
             if (cmp <= 0)
               reasons.push(
                 `a download for ${ep} is ${cmp < 0 ? `better by ${factor}` : "as good"}: ${d.title}`,
+              );
+          }
+        } else if (ed) {
+          // A season pack or range: its watched episodes, season by season.
+          const first = t.seasonRange?.isRange
+            ? Number(t.seasonRange.startSeason)
+            : t.parsed?.season;
+          const last = t.seasonRange?.isRange
+            ? Number(t.seasonRange.endSeason)
+            : t.parsed?.season;
+          for (let s = first; Number.isInteger(s) && s <= last; s++) {
+            const n = Array.isArray(ed[s]) ? ed[s].length : 0;
+            let watched = 0;
+            for (let e = 1; e <= n; e++) if (isWatched(ed, s, e)) watched++;
+            if (watched)
+              reasons.push(
+                `S${String(s).padStart(2, "0")}: ${watched === n ? `all ${n}` : `${watched} of ${n}`} episodes watched`,
               );
           }
         }
@@ -4093,11 +4116,12 @@ export default {
           try {
             // tv-api asks before a blocked name and before files tv-down
             // will skip; each one confirmed is sent again with it answered.
-            let sendOpts = { forceDownload, skipOk: false };
+            let sendOpts = { forceDownload, skipOk: false, seedOk: false };
             let result = await this.downloadTorrentInternal(torrent, sendOpts);
-            while (result?.retryForce || result?.retrySkipOk) {
+            while (result?.retryForce || result?.retrySkipOk || result?.retrySeedOk) {
               if (result.retryForce) sendOpts = { ...sendOpts, forceDownload: true };
               if (result.retrySkipOk) sendOpts = { ...sendOpts, skipOk: true };
+              if (result.retrySeedOk) sendOpts = { ...sendOpts, seedOk: true };
               result = await this.downloadTorrentInternal(torrent, sendOpts);
             }
             if (result?.ok) {
@@ -4141,6 +4165,7 @@ export default {
       const opts = options && typeof options === "object" ? options : {};
       const forceDownload = Boolean(opts.forceDownload);
       const skipOk = Boolean(opts.skipOk);
+      const seedOk = Boolean(opts.seedOk);
 
       const torrentTitle = torrent?.raw?.title || "Unknown";
       const isAlreadyInQbtMessage = (msg) =>
@@ -4190,19 +4215,34 @@ export default {
             typeof magnet === "string" && magnet.startsWith("http")
               ? `&link=${encodeURIComponent(magnet)}`
               : "";
-          const url = `${config.torrentsApiUrl}/api/torrent-file?show=${encodeURIComponent(showName)}${magnetParam}${linkParam}${this.movieMode ? "&savePath=" + encodeURIComponent("/home/xobtlu/movies") : ""}`;
+          const url = `${config.torrentsApiUrl}/api/torrent-file?show=${encodeURIComponent(showName)}${magnetParam}${linkParam}${seedOk ? "&seedOk=1" : ""}${this.movieMode ? "&savePath=" + encodeURIComponent("/home/xobtlu/movies") : ""}`;
           const res = await this.fetchWithTimeout(url, {}, 60000);
           if (!res.ok) {
             let detail = "";
+            let noSeeds = null;
             try {
               const ct = res.headers.get("content-type") || "";
               if (ct.includes("application/json")) {
                 const j = await res.json();
                 detail = j?.error ? String(j.error) : JSON.stringify(j);
+                if (j?.stage === "no-seeds") noSeeds = j;
               } else {
                 detail = await res.text();
               }
             } catch {} // ignore
+            if (noSeeds) {
+              // The trackers answered with 0 seeds; the index's count is old.
+              const confirmed = await this.askSendDialog(
+                [
+                  torrentTitle,
+                  `${noSeeds.answered} of ${noSeeds.checked} trackers answered; ` +
+                    `the search showed ${torrent?.raw?.seeds ?? "?"} seeds.`,
+                ],
+                "No tracker has seeds for this torrent:",
+                "Send anyway",
+              );
+              return { ok: false, message: detail, retrySeedOk: confirmed };
+            }
             return {
               ok: false,
               message: detail || `HTTP ${res.status}: ${res.statusText}`,

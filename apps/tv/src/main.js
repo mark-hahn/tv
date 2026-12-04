@@ -406,7 +406,9 @@ function connectHa() {
 
   ws.on("open", () => unilog(391, "ws opened"));
   ws.on("message", (data) => handleMsg(data.toString()));
-  ws.on("error", (err) => unilog(392, "ws error:", err.message));
+  ws.on("error", (err) =>
+    unilog(3168, `Home Assistant websocket wss://${HA_HOST} failed: ${err.message} — HA is down or restarting; TV power state and googlebtn won't work until it reconnects (retry every 5s)`),
+  );
   ws.on("close", () => {
     unilog(1743, `ws closed, reconnecting in 5s`);
     authenticated = false;

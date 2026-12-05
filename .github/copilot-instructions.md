@@ -75,7 +75,7 @@ Code layout, main flows and gotchas: `.claude/architecture.md`.
       and `getViewedSortValue()` in `apps/android/App.js`
     - any change to how srvr stamps `fakeLastPlayed` must be checked against all three
     - tvapp sorts by it only at a sort choice, at startup and when the set comes on,
-      so between those its order can lag (see Sort order in the tvapp summary)
+      so between those its order can lag (see Sort order in `.claude/tvapp.md`)
     - exception: Android-only control overlays that have no web client counterpart
       are never mirrored
 - Android development:
@@ -249,7 +249,7 @@ adb -s <device-serial> reverse tcp:8081 tcp:8081
 ### Phones not on the cable ("deploy apk to all phones")
 
 hahnca.com finds the phones on wifi adb by serial and installs there; no usb
-is involved. Follow "Phone APK over wifi, no cable" in `.claude/architecture.md`.
+is involved. Follow `.claude/phone-apk.md`.
 
 ## Unilog logging
 

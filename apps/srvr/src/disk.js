@@ -191,9 +191,10 @@ export function deleteDiskCacheEntry(showName) {
 export async function updateDiskCacheForShow(showName) {
   if (!diskShowsCache) return;
   try {
-    const showInfo = await getShowDiskInfo(showName);
+    const folder = showFolderFor(showName);
+    const showInfo = await getShowDiskInfo(folder);
     if (showInfo) {
-      diskShowsCache[showName] = showInfo;
+      diskShowsCache[folder] = showInfo;
       unilog(89, `updated cache for ${showName}`);
     }
   } catch (err) {

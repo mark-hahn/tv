@@ -3841,13 +3841,16 @@ async function handleShowDiskChange(showName) {
     const waitStrBefore = recBefore?.waitStr;
     const hadEpisodesOnDiskBefore = hasEpisodesOnDisk(recBefore);
 
-    // Update disk info for this show
-    const diskInfo = await getShowDiskInfo(showName);
+    // Update disk info for this show. Its folder can differ from its name
+    // ("It's Florida, Man." lives in "It's Florida, Man"); the cache is keyed
+    // by folder too.
+    const folder = showPaths.showFolderFor(showName, recBefore);
+    const diskInfo = await getShowDiskInfo(folder);
     if (diskInfo) {
       const [maxDate, totalSize] = diskInfo;
 
       // Update cache if it exists
-      disk.setDiskCacheEntry(showName, diskInfo);
+      disk.setDiskCacheEntry(folder, diskInfo);
 
       // Update tvdb record with new disk info
       const allTvdb = tvdb.getAllTvdbSync();
@@ -3864,7 +3867,7 @@ async function handleShowDiskChange(showName) {
       }
     } else {
       // If we can't get disk info (e.g., folder was deleted), remove from cache
-      disk.deleteDiskCacheEntry(showName);
+      disk.deleteDiskCacheEntry(folder);
     }
 
     // Notify clients that disk changed for this show

@@ -12,6 +12,9 @@ in the code.
   returns to the front and when its update socket reconnects. In between it
   applies tv-srvr's `tvdbUpdated`/`tvdbDeleted` pushes (`Updates.java`), so it
   depends on tv-srvr pushing every change (the map's Library section).
+- Only one full load runs at a time; one asked for meanwhile runs after it
+  lands (`loadAgain`). The set waking asks for several at once, and four or
+  five parsed together overrun tvapp's 512 MB heap.
 
 ## Sort order
 
@@ -49,3 +52,14 @@ in the code.
   it from an mkv.
 - A movie (`m,<fps>,<res>,<url>`, the local pane's TV button) plays with no
   `getPlayUrl`, no `playProgress`, no subtitles and no stills.
+
+## Power-on
+
+- The blink at power-on is the platform's, not tvapp's. When the set
+  sleeps, Google TV's launcher puts its boot-mode `DispatchActivity` above
+  tvapp. At wake the panel spends about 1.5 s in Sony's start-up showing the
+  picture from before standby. Android's first live frames come before its
+  switch back to tvapp has played, which takes about 0.2 s more.
+- `screenrecord` can't show this: it gets no frames until the panel's
+  power-up has finished. Read the TV's logcat (`RENDER`/`vbo_boot`, then
+  `Transition #`) instead.

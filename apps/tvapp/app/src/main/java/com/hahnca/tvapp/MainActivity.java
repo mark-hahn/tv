@@ -225,6 +225,11 @@ public class MainActivity extends Activity implements CtrlServer.Listener, Video
   // arrives meanwhile, so those pushes are kept and put in again once it lands.
   private boolean loadInFlight;
   private final Map<String, JSONObject> pushedDuringLoad = new LinkedHashMap<>();
+  // A load asked for while one is on its way runs once it lands, never beside
+  // it: the set coming on fires the screen-on reload and onStart's within a
+  // second, the screen flaps on and off as it wakes, and three or four 10 MB
+  // loads parsed at once ran tvapp out of its 512 MB heap.
+  private boolean loadAgain;
   private long trashAt;
 
   @Override
@@ -252,6 +257,10 @@ public class MainActivity extends Activity implements CtrlServer.Listener, Video
    * refresh into an interruption.
    */
   private void loadShows(String selectedName, boolean showWait) {
+    if (loadInFlight) {
+      loadAgain = true;
+      return;
+    }
     if (showWait) startShowsLoading(SHOWS_WAIT_LABEL);
     loadInFlight = true;
     pushedDuringLoad.clear();
@@ -280,6 +289,7 @@ public class MainActivity extends Activity implements CtrlServer.Listener, Video
                   }
                   runPendingSelect();
                   if (showWait) endShowsLoadingWhenDrawn();
+                  loadQueued();
                 });
           }
 
@@ -293,12 +303,21 @@ public class MainActivity extends Activity implements CtrlServer.Listener, Video
                   // Only the first load says so on the screen. A failed
                   // refresh leaves the list that is already up, which is the
                   // better of the two things to be looking at.
-                  if (!showWait) return;
-                  firstLoadFailed = true;
-                  startShowsLoading(SHOWS_FAILED_LABEL);
+                  if (showWait) {
+                    firstLoadFailed = true;
+                    startShowsLoading(SHOWS_FAILED_LABEL);
+                  }
+                  loadQueued();
                 });
           }
         });
+  }
+
+  /** The load asked for while the last one was on its way, if one was. */
+  private void loadQueued() {
+    if (!loadAgain) return;
+    loadAgain = false;
+    reloadShows();
   }
 
   /**

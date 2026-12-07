@@ -145,6 +145,23 @@ to all phones"): `.claude/phone-apk.md`.
   deletes the video a download replaces only after the new file has landed
   (`deleteReplaced` in `apps/down/src/worker.js`).
 
+## Emby sync (`apps/srvr/src/embySync.js`)
+
+- tv-srvr merges each episode's play state (Emby user mark only) and the
+  four lists (Emby collections) with the Emby app, nightly at 3am and from
+  the tab bar's Emby button, each time after running Emby's "Scan media
+  library" task to its end (Emby's own runs it only every 12 hours).
+  Episodes match on tvdbId + season + episode.
+- Gotcha: neither side has a change date to go by. Emby's
+  `PlaystateLastModified` is in its database only, and the API's
+  `MinDateLastSavedForUser` also fires on Emby's own metadata refreshes. So
+  `data/emby-sync.json` holds what each side held after the last run, and a
+  side that differs from it changed since. Without that file the nightly run
+  fails and the Emby button makes a first (union) run. Every run's full
+  report is kept in `data/emby-sync-runs/`.
+- Emby moves its last-played date and play count on partial plays, so they
+  are taken only for episodes Emby has played.
+
 ## Intro film strip (`apps/srvr/src/stills.js`, `video-player.vue`)
 
 - tv-srvr builds the stills sets for intro marking (every 5 s over the first

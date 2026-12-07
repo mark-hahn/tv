@@ -145,6 +145,21 @@
               {{ t.label }}
             </button>
             <button
+              @click.stop="clickEmbySync"
+              :disabled="embySyncing"
+              :style="{
+                fontSize: '13px',
+                cursor: 'pointer',
+                borderRadius: '7px',
+                padding: '4px 10px',
+                marginLeft: '4px',
+                border: '1px solid #bbb',
+                backgroundColor: 'whitesmoke',
+              }"
+            >
+              {{ embySyncing ? "Emby…" : "Emby" }}
+            </button>
+            <button
               v-if="restoreList.length > 0"
               @click.stop="restoreOpen = true"
               :style="{
@@ -701,6 +716,7 @@ import Queues from "./queues.vue";
 import Trailer from "./trailer.vue";
 import TvPane from "./tvpane.vue";
 import AppDialog from "./AppDialog.vue";
+import { alertDialog } from "../dialog.js";
 import evtBus from "../evtBus.js";
 import * as tvdb from "../tvdb.js";
 import * as srvr from "../srvr.js";
@@ -760,6 +776,7 @@ export default {
       // Usb files that would restore a deleted video (tv-down's /restoreList).
       restoreList: [],
       restoreOpen: false,
+      embySyncing: false,
       browseTabHasMore: false,
       _browseHasMoreChannel: null,
       currentPane: "info", // 'info', 'map', 'actors', 'reviews', 'trailer', 'tor', 'flex', 'qbt', 'down'
@@ -1191,6 +1208,21 @@ export default {
 
     fmtUnixDatePst(unixSeconds) {
       return util.fmtUnixDatePst(unixSeconds);
+    },
+
+    // Merges the play state and the lists with Emby's (tv-srvr's Emby sync)
+    // now, rather than waiting for its 3am run.
+    async clickEmbySync() {
+      this.embySyncing = true;
+      try {
+        const res = await srvr.embySync();
+        // One line per part: the summary's parts are joined with "; ".
+        await alertDialog(`Emby sync\n${res.summary.split("; ").join("\n")}`);
+      } catch (e) {
+        await alertDialog(`Emby sync failed: ${e?.error || e?.message}`);
+      } finally {
+        this.embySyncing = false;
+      }
     },
 
     async loadRestoreList() {

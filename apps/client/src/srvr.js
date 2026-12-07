@@ -7,6 +7,9 @@ const WS_URL = HTTP_URL.replace(/^https/, "wss");
 const WS_START_DELAY_MS = 0;
 const WS_RECONNECT_DELAY_MS = 10000;
 const SLOW_REQUEST_MS = 3000;
+// The Emby sync waits for Emby's library scan (up to 5 min), reads all of
+// Emby's episodes and can write hundreds back.
+const EMBY_SYNC_TIMEOUT_MS = 600000;
 
 // Vite re-executes this module on every edit, but it will NOT dispose the old
 // instance: the HMR boundary is the importing .vue component, not this module,
@@ -768,6 +771,11 @@ export function getBlockedNames() {
 }
 export function addBlockedName(name) {
   return httpCall("/api/addBlockedName", { name }, "POST");
+}
+
+// The Emby sync, run now. Its summary is in the answer's `summary`.
+export function embySync() {
+  return httpCall("/api/embySync", {}, "POST", EMBY_SYNC_TIMEOUT_MS);
 }
 
 export function incrementGroupCount(group) {

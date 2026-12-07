@@ -91,6 +91,7 @@ import * as subPrepare from "./src/subPrepare.js";
 import * as subVet from "./src/subVet.js";
 import * as stills from "./src/stills.js";
 import * as recode from "./src/recode.js";
+import * as embySync from "./src/embySync.js";
 
 const FIX_LOG_CHANNEL_POLL_MS = 1000;
 
@@ -1953,6 +1954,23 @@ app.post(
   }),
 );
 
+// The Emby sync (src/embySync.js): the web client's Emby button, which also
+// makes the first (union) run. `dry` reports without writing.
+const embySyncHooks = {
+  push: (name) => debouncedTvdbPush(name),
+  autoLists: (name, rec) => applyAutoCollections(name, rec),
+  isPlaying: (name, season, episode) =>
+    tvappNowPlaying?.showName === name &&
+    tvappNowPlaying.season === season &&
+    tvappNowPlaying.episode === episode,
+};
+app.post(
+  "/api/embySync",
+  apiWrapper((params) =>
+    embySync.run({ trigger: params?.dry ? "dry" : "button", ...embySyncHooks }),
+  ),
+);
+
 // One paced pass over every show, refreshing its episodes from TVDB, so what a
 // new kind of refresh writes reaches every show without waiting for the
 // background loop to come round to each. It runs in the background; a deploy's
@@ -3811,6 +3829,17 @@ cron.schedule("*/15 * * * *", () => {
     .runFlexgetAndProcess()
     .catch((e) => unilog(667, "cron error:", e.message));
 });
+
+// The nightly Emby sync. It fails until the button has made the first (union) run.
+cron.schedule(
+  "0 3 * * *",
+  () => {
+    embySync
+      .run({ trigger: "nightly", ...embySyncHooks })
+      .catch((e) => unilog(3174, `nightly run failed: ${e.message}`));
+  },
+  { timezone: "America/Los_Angeles" },
+);
 
 //////////////////  CHOKIDAR FILE WATCHER  //////////////////
 

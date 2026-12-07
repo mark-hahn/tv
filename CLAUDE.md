@@ -20,7 +20,7 @@ Code layout, main flows and gotchas: `.claude/architecture.md`.
   - when a problem is reported with wrong data like a show not having data fields correct then only work on fixing the problem/bug -- don't fix the wrong data unless i ask you to
   - don't clean up debug logging until i tell you to
   - always report video times as m:ss (e.g. 14:05, not 845 s)
-  - never do git commit, push, pop, or anything else that modifies git repo unless i tell you to
+  - never do git commit, push, or anything else that changes the repo or GitHub unless i tell you to; `git stash` followed by `git stash pop` leaves them unchanged and is fine
   - you can do git reads without permission
   - you do not need my permission to run bash or ssh to remote server if you are not modifying anything
 - Local and remote:
@@ -62,9 +62,14 @@ Code layout, main flows and gotchas: `.claude/architecture.md`.
   - Our apps are separated from it (`kill-emby-plan.md`). No code of ours may
     call, launch, control or read Emby: not tvapp, tv-tv, the phone, the web
     client or tv-srvr. The only exceptions are the plain app launcher in the
-    streaming list, and the `emby` ownership and `tvshow.nfo` of show folders,
-    which let the Emby app scan them. Emby keeps its library current with its
-    own scans.
+    streaming list, the `emby` ownership and `tvshow.nfo` of show folders,
+    which let the Emby app scan them, and tv-srvr's Emby sync. Emby keeps its
+    library current with its own scans, and the Emby sync starts one before
+    each run.
+  - The Emby sync (tv-srvr, nightly at 3am and the web client's `Emby`
+    button) may read and write Emby to merge the fields both apps keep; the
+    one changed last wins. Its writes go through Emby's HTTP API, never
+    Emby's database files.
 - Web client, phone and tvapp:
   - web client buttons drop focus when clicked (the document click listener in `apps/client/src/main.js` blurs every `<button>`), so a later Enter or Space can't fire them again
   - when any change is made to web client tv pane ui or the android app ui then the same change should be made to the other

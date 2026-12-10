@@ -2052,6 +2052,10 @@ export default {
       // Handle both formats: direct data or wrapped in response.data
       const actualData = tvdbData.response?.data || tvdbData;
       this.showName = actualData?.name || this.currentShow?.name || "";
+      // Taken before the TMDB awaits: a later show click changes currentShow,
+      // and the write-back below must go to the show whose cast this is.
+      const showKey = this.currentShow?.name || this.showName;
+      const loadSeq = (this._updateActorsSeq = (this._updateActorsSeq || 0) + 1);
 
       const characters = actualData?.characters;
 
@@ -2124,14 +2128,19 @@ export default {
       // weighs who has one, and the write-back below, which keeps them.
       await this.fillMissingImages(tmdbList);
 
+      // A newer show load started during the awaits; it owns the pane.
+      if (loadSeq !== this._updateActorsSeq) return;
+
       // Merge TMDB and TVDB lists
       const mergeResult = this.mergeTmdbTvdbActors(tmdbList, tvdbList);
       this.actors = mergeResult.output;
 
       // Persist any TMDB-only actors into the TVDB characters array so that
       // actor-based show filtering (filterShowsByActor) can find them.
-      const showKey = this.currentShow?.name || this.showName;
-      if (showKey && tmdbList.length > 0) {
+      // Only with the show's record in hand: without it (tvdbData not loaded
+      // yet) characters is unknown, and writing the TMDB list alone wiped the
+      // stored cast. The call that follows tvdbDataReady does the write.
+      if (showKey && tmdbList.length > 0 && data.tvdbData) {
         const existingChars = Array.isArray(characters) ? characters : [];
         const existingNames = new Set(
           existingChars.map((c) => normPersonName(c.actor)),

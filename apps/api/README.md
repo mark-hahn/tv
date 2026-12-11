@@ -75,7 +75,9 @@ Expected keys:
 - `QB_HOST` (either `host` or `user@host`)
 - `QB_PORT`
 - `QB_USER` (optional if `QB_HOST` is `user@host`)
-- `QB_PASS`
+- `QB_PASS` (qBittorrent Web UI, and the browser prompt on `qbt-open` / `cp-token`)
+- `QB_PASS2` (USB server SSH and rsync, read by `usb-ssh`)
+- `CP_EMAIL`, `CP_PASS` (cp.ultra.cc control-panel login, for `cp-token`)
 
 ### OpenSubtitles
 

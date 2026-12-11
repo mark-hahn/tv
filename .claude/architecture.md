@@ -110,9 +110,9 @@ to all phones"): `.claude/phone-apk.md`.
   `apps/api/usb-ssh`.
 - `qbt-open` (tv-srvr) and `cp-token` (tv-api) are on the public internet
   behind `requireUsbPass` (`@tv/share/usbAuth`): the LAN passes on nginx's
-  `X-Real-IP`, anyone else gets the browser's password prompt. The client
+  `X-Real-IP`, anyone else gets the browser's prompt for `QB_PASS`. The client
   opens them in a tab, because a cross-origin `fetch` can't show that prompt.
-- Gotcha: the password can't contain a single quote: `qbt-open` puts it in a
+- Gotcha: `QB_PASS` can't contain a single quote: `qbt-open` puts it in a
   single-quoted string in an inline script, and `encodeURIComponent` leaves
   that character alone.
 

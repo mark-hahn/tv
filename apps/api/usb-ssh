@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
 # Every ssh and rsync to the USB server goes through this script, so the login
-# is the one password in secrets/qbt-cred.txt. Takes the same arguments as ssh;
+# is QB_PASS2 in secrets/qbt-cred.txt (the SSH password; QB_PASS is qBittorrent's,
+# CP_PASS the control panel's). Takes the same arguments as ssh;
 # for rsync pass it as -e. sshpass reads the password from fd 3, which keeps it
 # out of the process list.
 set -euo pipefail
 
 CRED_FILE=/root/dev/apps/tv/apps/api/secrets/qbt-cred.txt
 
-pass=$(sed -n 's/^QB_PASS=//p' "$CRED_FILE")
+pass=$(sed -n 's/^QB_PASS2=//p' "$CRED_FILE")
 [[ -n $pass ]] || {
-  echo "usb-ssh: no QB_PASS in $CRED_FILE" >&2
+  echo "usb-ssh: no QB_PASS2 in $CRED_FILE" >&2
   exit 1
 }
 

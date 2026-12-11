@@ -29,6 +29,7 @@ Code layout, main flows and gotchas: `.claude/architecture.md`.
     - all non-vite testing is done on remote server
     - ./srvr releases code to server for testing
     - use ssh to test on remote server
+  - The server copy (/root/dev/apps/tv on hahnca.com) is a deploy target. Never edit files there; change them here and deploy with ./srvr.
   - no data or secrets should be stored locally -- only on remote
   - when copying between local and remote server don't worry about security, we are on a safe lan
   - when node is not installed in the local environment fix the problem and continue
@@ -147,8 +148,8 @@ Code layout, main flows and gotchas: `.claude/architecture.md`.
 - The remote server is **hahnca.com**.
 - Use **SSH** to access the remote server (SSH keys are already available/configured).
 - The usb server is **xobtlu@xobtlu.baron.usbx.me**.
-- From hahnca.com, reach the usb server with `/root/dev/apps/tv/apps/api/usb-ssh`, not `ssh`: it takes ssh's arguments and logs in with the password (for rsync, pass it as `-e`). From here, run it through `ssh hahnca.com`.
-- One password covers the usb server's ssh, qBittorrent and control panel: `QB_PASS` in `/root/dev/apps/tv/apps/api/secrets/qbt-cred.txt`. It is stored nowhere else.
+- From hahnca.com, reach the usb server with `/root/dev/apps/tv/apps/api/usb-ssh`, not `ssh`: it takes ssh's arguments and logs in with `QB_PASS2` (for rsync, pass it as `-e`). From here, run it through `ssh hahnca.com`.
+- The usb server has three passwords, all in `/root/dev/apps/tv/apps/api/secrets/qbt-cred.txt` and stored nowhere else: `QB_PASS2` for ssh and rsync, `CP_PASS` for the control panel, `QB_PASS` for qBittorrent and the browser prompt on `qbt-open` / `cp-token`.
 - Nginx config location is `hahnca.com:/etc/nginx/conf.d/server.conf`
 
 ## Where things run

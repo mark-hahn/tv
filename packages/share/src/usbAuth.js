@@ -1,6 +1,6 @@
-// Guard for the routes that hand out the usb password or a login made with it
+// Guard for the routes that hand out a usb password or a login made with one
 // (qbt-open, cp-token). They are on the public internet, so off the LAN the
-// browser asks for that password. Any user name will do.
+// browser asks for QB_PASS, the qBittorrent password. Any user name will do.
 import { createHash, timingSafeEqual } from "node:crypto";
 import fs from "node:fs/promises";
 

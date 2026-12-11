@@ -810,13 +810,14 @@ const USB_CP_LOGIN_URL = "https://cp.ultra.cc/api/rest-auth/login/";
 export async function usbCpToken() {
   const credPath = resolveCredPath();
   const creds = parseKeyValueFile(await fs.readFile(credPath, "utf8"));
-  if (!creds.CP_EMAIL || !creds.QB_PASS) {
-    throw new Error(`Missing CP_EMAIL or QB_PASS in ${credPath}`);
+  if (!creds.CP_EMAIL || !creds.CP_PASS) {
+    throw new Error(`Missing CP_EMAIL or CP_PASS in ${credPath}`);
   }
 
+  // The control-panel password is its own (CP_PASS), not the qBittorrent one.
   const body = new URLSearchParams();
   body.append("username", creds.CP_EMAIL);
-  body.append("password", creds.QB_PASS);
+  body.append("password", creds.CP_PASS);
 
   const resp = await fetch(USB_CP_LOGIN_URL, {
     method: "POST",

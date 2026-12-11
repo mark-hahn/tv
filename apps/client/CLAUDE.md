@@ -1,4 +1,4 @@
-# Copilot project brief (tv-series-client)
+# Project brief (tv-series-client)
 
 ## What this repo is
 A Vue 3 + Vite client for browsing TV series metadata and working with torrents. The torrents API server is a separate project (not in this repo).

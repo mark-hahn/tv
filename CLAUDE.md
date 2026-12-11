@@ -12,16 +12,13 @@ Code layout, main flows and gotchas: `.claude/architecture.md`.
   - When asked to do a simple one-off action (generate a file, run a command), just do it and report completion in 1-2 lines.
   - Don't produce research/investigation reports, format/byte-level breakdowns, or step-by-step narration of what you checked unless something went wrong or the user asked to see it.
   - Save deep technical detail for when the user explicitly asks to understand or explain something.
-  - when i say to save a rule, add it to CLAUDE.md (and mirror it in .github/copilot-instructions.md)
-  - when a copilot chat is in ask mode instead of agent mode and i give you instructions that include writing or changing something that means i made a mistake -- stop and tell me to use agent mode
+  - when i say to save a rule, add it to CLAUDE.md
   - don't make changes unrelated to problem being worked on
   - don't make cosmetic changes
-  - when modifying files use local changes and don't replace entire files because another copilot conversation might be changing the same file
+  - when modifying files use local changes and don't replace entire files because another conversation might be changing the same file
   - when a problem is reported with wrong data like a show not having data fields correct then only work on fixing the problem/bug -- don't fix the wrong data unless i ask you to
   - don't clean up debug logging until i tell you to
   - always report video times as m:ss (e.g. 14:05, not 845 s)
-  - never do git commit, push, or anything else that changes the repo or GitHub unless i tell you to; `git stash` followed by `git stash pop` leaves them unchanged and is fine
-  - you can do git reads without permission
   - you do not need my permission to run bash or ssh to remote server if you are not modifying anything
 - Local and remote:
   - locally in this workspace don't run a server or do testing - the only thing that should run locally is vite dev, run, & srvr scripts
